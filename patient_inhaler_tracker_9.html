@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ASAP — Asthma Smart Application Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F1EFE8;
+    --border: #E2E0D8;
+    --border2: #C8C6BC;
+    --text: #1A1917;
+    --text2: #5F5E5A;
+    --text3: #888780;
+    --accent: #1A5FA8;
+    --accent-light: #E6F1FB;
+    --accent-text: #0C447C;
+    --green: #639922;
+    --green-light: #EAF3DE;
+    --green-text: #27500A;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --amber-text: #633806;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --red-text: #791F1F;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 2rem 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .header-sub { font-size: 11px; color: var(--text3); }
+  .header-dev { font-size: 10px; color: var(--text3); line-height: 1.4; padding-left: 42px; }
+  .header-logo {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .header-logo svg { width: 18px; height: 18px; fill: white; }
+  .header-title { font-size: 15px; font-weight: 600; }
+  .header-sub { font-size: 12px; color: var(--text3); margin-left: 2px; }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+  }
+  .nav-btn {
+    padding: 6px 16px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    border: none;
+    background: none;
+    color: var(--text2);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-btn:hover { background: var(--surface2); color: var(--text); }
+  .nav-btn.active { background: var(--accent-light); color: var(--accent-text); font-weight: 500; }
+
+  /* Layout */
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+  /* Section visibility */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+  .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  @media (max-width: 700px) { .form-grid-3 { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.span2 { grid-column: span 2; }
+  @media (max-width: 400px) { .form-group.span2 { grid-column: span 1; } }
+  .form-group label { font-size: 12px; font-weight: 500; color: var(--text2); }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    padding: 9px 12px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -webkit-appearance: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(26,95,168,0.12);
+  }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 1.25rem; }
+  .btn {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 9px 22px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .btn:hover { background: var(--surface2); }
+  .btn.primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .btn.primary:hover { background: #154d8a; }
+  .btn.danger { color: var(--red); border-color: var(--red-light); }
+  .btn.danger:hover { background: var(--red-light); }
+
+  /* Alert */
+  .alert {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .alert.success { background: var(--green-light); color: var(--green-text); border: 1px solid #C0DD97; }
+  .alert.error { background: var(--red-light); color: var(--red-text); border: 1px solid #F7C1C1; }
+
+  /* Metrics */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .metric-icon { font-size: 20px; margin-bottom: 0.5rem; }
+  .metric-value { font-size: 28px; font-weight: 600; line-height: 1; }
+  .metric-label { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .metric.blue .metric-value { color: var(--accent); }
+  .metric.green .metric-value { color: var(--green); }
+  .metric.amber .metric-value { color: var(--amber); }
+  .metric.red .metric-value { color: var(--red); }
+
+  /* Charts */
+  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.25rem;
+  }
+  .chart-label { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 1rem; }
+  .bar-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-name { font-size: 12px; color: var(--text2); min-width: 130px; }
+  .bar-track { flex: 1; background: var(--surface2); border-radius: 4px; height: 22px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 600; transition: width 0.6s cubic-bezier(.4,0,.2,1); min-width: 24px; }
+  .bar-count { font-size: 12px; color: var(--text3); min-width: 20px; text-align: right; }
+  .fill-blue { background: #B5D4F4; color: var(--accent-text); }
+  .fill-green { background: #C0DD97; color: var(--green-text); }
+  .fill-amber { background: #FAC775; color: var(--amber-text); }
+  .fill-red { background: #F7C1C1; color: var(--red-text); }
+  .fill-teal { background: #9FE1CB; color: #085041; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text3);
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: #FAFAF7; }
+  .data-table .row-num { color: var(--text3); font-size: 12px; }
+
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-old { background: var(--amber-light); color: var(--amber-text); }
+  .badge-new { background: var(--accent-light); color: var(--accent-text); }
+  .badge-good { background: var(--green-light); color: var(--green-text); }
+  .badge-bad { background: var(--amber-light); color: var(--amber-text); }
+  .badge-poor { background: var(--red-light); color: var(--red-text); }
+
+  .del-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--text3); font-size: 16px; padding: 4px 8px;
+    border-radius: 4px; transition: all 0.15s; line-height: 1;
+  }
+  .del-btn:hover { color: var(--red); background: var(--red-light); }
+
+  .empty-state { text-align: center; padding: 3rem; color: var(--text3); font-size: 14px; }
+  .empty-state .empty-icon { font-size: 40px; display: block; margin-bottom: 0.75rem; }
+
+  /* Search bar */
+  .table-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+  .search-input {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    padding: 7px 12px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    width: 240px;
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,95,168,0.1); }
+  .record-count { margin-left: auto; font-size: 12px; color: var(--text3); }
+
+  /* Footer */
+  .footer { text-align: center; padding: 2rem; font-size: 12px; color: var(--text3); border-top: 1px solid var(--border); margin-top: 2rem; }
+
+  /* Device picker */
+  .device-picker { display: flex; flex-direction: column; gap: 8px; }
+  .device-option {
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    font-size: 15px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    user-select: none;
+    position: relative;
+  }
+  .device-option:hover { opacity: 0.85; transform: translateX(2px); }
+  .device-check { display: none; float: right; font-weight: 700; }
+  .device-option.selected .device-check { display: inline; }
+  .device-blue   { background: #E8F0FB; border-color: #A8C4EE; color: #1A3A6B; }
+  .device-green  { background: #EDF7EC; border-color: #8DC98B; color: #1A4F1A; }
+  .device-yellow { background: #FDFBE8; border-color: #D4C655; color: #4A430A; }
+  .device-orange { background: #FEF0E8; border-color: #E8A87C; color: #5A2A0A; }
+  .device-blue.selected   { border-color: #4A7FD4; background: #D8E8F8; }
+  .device-green.selected  { border-color: #3A9938; background: #D8F0D8; }
+  .device-yellow.selected { border-color: #C4B020; background: #F8F4D0; }
+  .device-orange.selected { border-color: #D87040; background: #FDE0D0; }
+  .device-pink   { background: #FEE8F4; border-color: #E8A0CC; color: #5A0A38; }
+  .device-teal   { background: #E4F7F2; border-color: #70C8B0; color: #0A3A2C; }
+  .device-pink.selected   { border-color: #C84098; background: #F8D0EC; }
+  .device-teal.selected   { border-color: #208870; background: #C8EDE4; }
+
+  .btn-manage {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text2);
+    font-weight: 500;
+  }
+  .btn-manage:hover { background: var(--border); color: var(--text); }
+
+  /* Adherence radio cards */
+  .radio-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .radio-card {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 16px;
+    border: 1.5px solid var(--border2);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    background: var(--surface);
+    color: var(--text);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .radio-card input[type="radio"] { accent-color: var(--accent); width: 15px; height: 15px; }
+  .radio-card:hover { border-color: var(--accent); background: var(--accent-light); }
+  .radio-card.selected { border-color: var(--accent); background: var(--accent-light); color: var(--accent-text); font-weight: 500; }
+
+  /* Side effects checkboxes */
+  .checkbox-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .check-card {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 16px;
+    border: 1.5px solid var(--border2);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    background: var(--surface);
+    color: var(--text);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .check-card input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; }
+  .check-card:hover { border-color: var(--accent); background: var(--accent-light); }
+  .check-card.checked { border-color: var(--accent); background: var(--accent-light); color: var(--accent-text); font-weight: 500; }
+  .check-other { flex: 1; min-width: 160px; }
+
+  /* Timer */
+  .timer-card {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1rem 1.5rem;
+    background: var(--surface);
+    flex-wrap: wrap;
+  }
+  .timer-left { display: flex; flex-direction: column; gap: 2px; }
+  .timer-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text3); }
+  .timer-display {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .timer-display.running { color: var(--green); }
+  .timer-display.stopped { color: var(--amber); }
+  .timer-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .timer-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-timer {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .btn-timer:hover { background: var(--surface2); }
+  .btn-timer.start { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn-timer.start:hover { background: #154d8a; }
+  .btn-timer.stop { background: var(--amber-light); color: var(--amber-text); border-color: #FAC775; }
+  .btn-timer.stop:hover { background: #FAC775; }
+  .timer-history {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
+    font-size: 12px;
+    color: var(--text2);
+    min-width: 160px;
+  }
+  .timer-history-title { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text3); font-weight: 600; margin-bottom: 2px; }
+  .timer-log-item { display: flex; gap: 8px; align-items: center; }
+  .timer-log-time { font-weight: 600; color: var(--accent-text); background: var(--accent-light); padding: 2px 8px; border-radius: 20px; font-size: 11px; }
+
+  @media (max-width: 640px) {
+    .container { padding: 1rem; }
+    .form-group.span2 { grid-column: span 1; }
+    .nav-btn span { display: none; }
+    .header { padding: 0.75rem 1rem; }
+    .bar-name { min-width: 90px; }
+    .header-dev { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <div class="header-left">
+      <div class="header-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+      </div>
+      <div>
+        <div class="header-title">ASAP</div>
+        <div class="header-sub">Asthma Smart Application Platform</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="switchTab('form')"><span>📝 </span>กรอกข้อมูล</button>
+      <button class="nav-btn" onclick="switchTab('records')"><span>📋 </span>ตารางข้อมูล</button>
+      <button class="nav-btn" onclick="switchTab('dashboard')"><span>📊 </span>Dashboard</button>
+    </nav>
+  </div>
+  <div class="header-dev">ผู้พัฒนา: ภญ.รมิดา ย้อยแก้ว · ภญ.ปิลันธนา เขมะพันธุ์มนัส · ภญ.ฤดีรัมภา ตันนาภัย · กลุ่มงานเภสัชกรรมผู้ป่วยนอก สถาบันสุขภาพเด็กแห่งชาติมหาราชินี</div>
+</header>
+
+<main class="container">
+
+  <!-- FORM -->
+  <div id="tab-form" class="section active">
+    <div id="alert-success" class="alert success">✓ บันทึกข้อมูลเรียบร้อยแล้ว</div>
+    <div id="alert-error" class="alert error">⚠ กรุณากรอกข้อมูลที่จำเป็น (วันที่, HN, ชื่อ-นามสกุล)</div>
+
+    <!-- TIMER CARD -->
+    <div class="card timer-card">
+      <div class="timer-left">
+        <div class="timer-label">ตัวจับเวลากรอกข้อมูล</div>
+        <div class="timer-display" id="timer-display">00:00</div>
+        <div class="timer-sub" id="timer-status">กดเริ่มเพื่อจับเวลา</div>
+      </div>
+      <div class="timer-actions">
+        <button class="btn-timer start" id="btn-timer-start" onclick="timerStart()">▶ เริ่ม</button>
+        <button class="btn-timer stop" id="btn-timer-stop" onclick="timerStop()" style="display:none">⏸ หยุด</button>
+        <button class="btn-timer reset" id="btn-timer-reset" onclick="timerReset()">↺ รีเซ็ต</button>
+      </div>
+      <div class="timer-history" id="timer-history"></div>
+    </div>
+
+    <div id="form-lock-wrapper" style="position:relative;">
+      <!-- Lock overlay -->
+      <div id="form-lock-overlay" style="position:absolute;inset:0;z-index:10;background:rgba(247,246,242,0.82);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;backdrop-filter:blur(2px);">
+        <div style="font-size:32px;">⏱</div>
+        <div style="font-size:15px;font-weight:600;color:var(--text);">กรุณากดเริ่มจับเวลาก่อน</div>
+        <div style="font-size:13px;color:var(--text3);">กดปุ่ม ▶ เริ่ม เพื่อเริ่มจับเวลาและกรอกข้อมูล</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">ข้อมูลผู้ป่วย</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>วันที่ Visit *</label>
+            <input type="date" id="f-visit" />
+          </div>
+          <div class="form-group">
+            <label>HN (Hospital Number) *</label>
+            <input type="text" id="f-hn" placeholder="เช่น 12345" />
+          </div>
+          <div class="form-group span2">
+            <label>ชื่อ-นามสกุล *</label>
+            <input type="text" id="f-name" placeholder="เช่น ด.ช.ไจดี มีนำใจ" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">การใช้อุปกรณ์พ่นยา</div>
+
+        <!-- Row 1: 3 dropdowns -->
+        <div class="form-grid form-grid-3" style="margin-bottom:1rem;">
+          <div class="form-group">
+            <label>ประเภทผู้ป่วย</label>
+            <select id="f-type">
+              <option value="">— เลือก —</option>
+              <option value="Old case">Old case</option>
+              <option value="New case">New case</option>
+            </select>
+          </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;justify-content:space-between">
+            Device used
+            <button type="button" class="btn-manage" onclick="openManageDevices()">⚙ จัดการ Device</button>
+          </label>
+          <select id="f-device">
+            <option value="">— เลือก —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Technique</label>
+          <select id="f-technique">
+            <option value="">— เลือก —</option>
+            <option value="Good">Good</option>
+            <option value="Needs improvement">Needs improvement</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Row 2: If wrong technique reason (full width) -->
+      <div class="form-group" style="margin-bottom:1rem;">
+        <label>If wrong technique, reason</label>
+        <textarea id="f-reason" placeholder="ระบุเหตุผล เช่น ไม่เขย่าก่อนใช้ยา, ไม่บ้วนปาก..."></textarea>
+      </div>
+
+      <!-- Row 3: Adherence (full width) -->
+      <div class="form-group" style="margin-bottom:1rem;">
+        <label>Adherence</label>
+        <div class="radio-group" id="adherence-group">
+          <label class="radio-card" onclick="selectRadio('adherence-group','ไม่ลืมใช้ยาเลย')">
+            <input type="radio" name="adherence" value="ไม่ลืมใช้ยาเลย" /> ไม่ลืมใช้ยาเลย
+          </label>
+          <label class="radio-card" onclick="selectRadio('adherence-group','ลืม 1-2 ครั้ง/เดือน')">
+            <input type="radio" name="adherence" value="ลืม 1-2 ครั้ง/เดือน" /> ลืม 1–2 ครั้ง/เดือน
+          </label>
+          <label class="radio-card" onclick="selectRadio('adherence-group','ลืม 3-5 ครั้ง/เดือน')">
+            <input type="radio" name="adherence" value="ลืม 3-5 ครั้ง/เดือน" /> ลืม 3–5 ครั้ง/เดือน
+          </label>
+          <label class="radio-card" onclick="selectRadio('adherence-group','ลืม มากกว่า 6 ครั้ง/เดือน')">
+            <input type="radio" name="adherence" value="ลืม มากกว่า 6 ครั้ง/เดือน" /> ลืม มากกว่า 6 ครั้ง/เดือน
+          </label>
+        </div>
+        <input type="hidden" id="f-adherence" />
+      </div>
+
+      <!-- Row 4: Side effects (full width) -->
+      <div class="form-group" style="margin-bottom:1.25rem;">
+        <label>Side effects</label>
+        <div class="checkbox-group" id="side-effects-group">
+          <label class="check-card">
+            <input type="checkbox" value="มีเชื้อราในช่องปาก" onchange="updateSideEffects()" /> มีเชื้อราในช่องปาก
+          </label>
+          <label class="check-card">
+            <input type="checkbox" value="เสียงแหบคอแห้ง" onchange="updateSideEffects()" /> เสียงแหบคอแห้ง
+          </label>
+          <label class="check-card check-other">
+            <input type="checkbox" id="se-other-check" value="อื่นๆ" onchange="toggleOtherSE()" /> อื่นๆ
+            <input type="text" id="se-other-text" placeholder="ระบุ..." style="display:none;margin-left:8px;font-family:'Sarabun',sans-serif;font-size:13px;padding:3px 8px;border:1px solid var(--border2);border-radius:4px;background:var(--surface);color:var(--text);flex:1;" oninput="updateSideEffects()" />
+          </label>
+        </div>
+        <input type="hidden" id="f-side-effects" />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" onclick="saveRecord()">💾 บันทึกข้อมูล</button>
+        <button class="btn" onclick="clearForm()">🗑 ล้างข้อมูล</button>
+      </div>
+    </div>
+    </div><!-- /form-lock-wrapper -->
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="section">
+    <div class="metrics" id="metrics-area"></div>
+    <div class="charts-grid" id="charts-area"></div>
+  </div>
+
+  <!-- RECORDS TABLE -->
+  <div id="tab-records" class="section">
+    <div class="card" style="padding: 1.25rem 1.5rem;">
+      <div class="table-toolbar">
+        <input class="search-input" type="text" id="search-input" placeholder="🔍 ค้นหา HN หรือชื่อผู้ป่วย..." oninput="renderTable()" />
+        <button class="btn" onclick="exportCSV()" style="font-size:13px">⬇ Export CSV</button>
+        <span class="record-count" id="record-count"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>วันที่ Visit</th>
+              <th>HN</th>
+              <th>ชื่อ-นามสกุล</th>
+              <th>ประเภทผู้ป่วย</th>
+              <th>Device used</th>
+              <th>Technique</th>
+              <th>If wrong technique, reason</th>
+              <th>Adherence</th>
+              <th>Side effects</th>
+              <th>เวลากรอก</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="records-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MANAGE DEVICES MODAL -->
+<div id="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center;">
+  <div style="background:var(--surface);border-radius:var(--radius);box-shadow:0 8px 32px rgba(0,0,0,0.18);width:420px;max-width:95vw;padding:1.5rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+      <div style="font-size:15px;font-weight:600">จัดการ Device used</div>
+      <button onclick="closeManageDevices()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);line-height:1;padding:2px 6px;">×</button>
+    </div>
+    <div id="device-list-manage" style="display:flex;flex-direction:column;gap:8px;margin-bottom:1.25rem;max-height:320px;overflow-y:auto;"></div>
+    <div style="display:flex;gap:8px;">
+      <input type="text" id="new-device-input" placeholder="ชื่อ Device ใหม่..." style="flex:1;font-family:'Sarabun',sans-serif;font-size:14px;padding:9px 12px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);" onkeydown="if(event.key==='Enter')addDevice()" />
+      <button class="btn primary" onclick="addDevice()">+ เพิ่ม</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  ระบบบันทึกการใช้ยาพ่น · ข้อมูลถูกเก็บใน Local Storage ของเบราว์เซอร์นี้ · ASAP — Asthma Smart Application Platform
+</footer>
+
+<script>
+const STORAGE_KEY = 'inhaler_records_v1';
+const DEVICES_KEY = 'inhaler_devices_v1';
+
+const DEVICE_COLORS = [
+  { cls: 'device-blue',   sel: 'device-blue-sel' },
+  { cls: 'device-green',  sel: 'device-green-sel' },
+  { cls: 'device-yellow', sel: 'device-yellow-sel' },
+  { cls: 'device-orange', sel: 'device-orange-sel' },
+  { cls: 'device-pink',   sel: 'device-pink-sel' },
+  { cls: 'device-teal',   sel: 'device-teal-sel' },
+];
+
+let records = loadRecords();
+let devices = loadDevices();
+
+function loadRecords() {
+  try { const s = localStorage.getItem(STORAGE_KEY); if (s) return JSON.parse(s); } catch(e) {}
+  return [
+    { id: 1, visit: '2568-11-13', hn: '12345', name: 'ด.ช.ไจดี มีนำใจ', type: 'Old case', device: 'MDI with spacer', technique: 'Good', reason: 'ไม่เขย่าก่อนใช้ยา' },
+    { id: 2, visit: '2568-11-25', hn: '12345', name: 'ด.ช.ไจดี มีนำใจ', type: 'Old case', device: 'MDI with spacer', technique: 'Good', reason: 'ไม่บ้วนปาก' },
+    { id: 3, visit: '2569-02-24', hn: '12345', name: 'ด.ช.ไจดี มีนำใจ', type: 'Old case', device: '', technique: '', reason: '' }
+  ];
+}
+function loadDevices() {
+  try { const s = localStorage.getItem(DEVICES_KEY); if (s) return JSON.parse(s); } catch(e) {}
+  return ['MDI with spacer', 'MDI with mouthpiece', 'Accuhaler', 'Turbuhaler'];
+}
+function saveRecords() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch(e) {} }
+function saveDevices() { try { localStorage.setItem(DEVICES_KEY, JSON.stringify(devices)); } catch(e) {} }
+
+let nextId = records.length > 0 ? Math.max(...records.map(r => r.id || 0)) + 1 : 1;
+
+// ---- DEVICE DROPDOWN ----
+function renderDevicePicker(selectedVal) {
+  const sel = document.getElementById('f-device');
+  sel.innerHTML = '<option value="">— เลือก —</option>' +
+    devices.map(d => `<option value="${d}"${d === selectedVal ? ' selected' : ''}>${d}</option>`).join('');
+}
+
+function selectDevice(el) {
+  document.querySelectorAll('.device-option').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('f-device').value = el.dataset.value;
+}
+
+// ---- MANAGE DEVICES MODAL ----
+function openManageDevices() {
+  renderDeviceManageList();
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+function closeManageDevices() {
+  document.getElementById('modal-overlay').style.display = 'none';
+  const currentVal = document.getElementById('f-device').value;
+  renderDevicePicker(currentVal);
+}
+function renderDeviceManageList() {
+  const list = document.getElementById('device-list-manage');
+  list.innerHTML = devices.map((d, i) => {
+    const color = DEVICE_COLORS[i % DEVICE_COLORS.length].cls;
+    return `<div style="display:flex;align-items:center;gap:8px;">
+      <div class="device-option ${color}" style="flex:1;margin:0;cursor:default;transform:none;">${d}</div>
+      <button onclick="removeDevice(${i})" style="background:none;border:1px solid var(--border2);border-radius:var(--radius-sm);padding:6px 10px;cursor:pointer;color:var(--text3);font-size:13px;" title="ลบ">✕</button>
+    </div>`;
+  }).join('') || '<div style="color:var(--text3);font-size:13px;text-align:center;padding:1rem">ยังไม่มี Device</div>';
+}
+function addDevice() {
+  const input = document.getElementById('new-device-input');
+  const val = input.value.trim();
+  if (!val) return;
+  if (devices.includes(val)) { alert('มี Device นี้อยู่แล้ว'); return; }
+  devices.push(val);
+  saveDevices();
+  input.value = '';
+  renderDeviceManageList();
+}
+function removeDevice(idx) {
+  if (!confirm(`ลบ "${devices[idx]}" ออกจากรายการ?`)) return;
+  devices.splice(idx, 1);
+  saveDevices();
+  renderDeviceManageList();
+}
+
+// ---- TAB ----
+function switchTab(tab) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const tabs = ['form', 'records', 'dashboard'];
+  document.querySelectorAll('.nav-btn')[tabs.indexOf(tab)].classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'records') renderTable();
+}
+
+function showAlert(id, duration = 3000) {
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, duration);
+}
+
+function saveRecord() {
+  const visit = document.getElementById('f-visit').value;
+  const hn = document.getElementById('f-hn').value.trim();
+  const name = document.getElementById('f-name').value.trim();
+  if (!visit || !hn || !name) { showAlert('alert-error'); return; }
+  const elapsed = timerSaveAndReset();
+  records.push({
+    id: nextId++, visit, hn, name,
+    type: document.getElementById('f-type').value,
+    device: document.getElementById('f-device').value,
+    technique: document.getElementById('f-technique').value,
+    reason: document.getElementById('f-reason').value.trim(),
+    adherence: document.getElementById('f-adherence').value,
+    sideEffects: document.getElementById('f-side-effects').value,
+    fillTime: elapsed
+  });
+  saveRecords();
+  clearForm();
+  showAlert('alert-success');
+}
+
+function clearForm() {
+  ['f-visit','f-hn','f-name','f-reason'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-technique').value = '';
+  document.getElementById('f-type').value = '';
+  document.getElementById('f-device').value = '';
+  document.getElementById('f-adherence').value = '';
+  document.getElementById('f-side-effects').value = '';
+  document.querySelectorAll('.radio-card').forEach(r => r.classList.remove('selected'));
+  document.querySelectorAll('input[name="adherence"]').forEach(r => r.checked = false);
+  document.querySelectorAll('.check-card').forEach(c => { c.classList.remove('checked'); c.querySelector('input[type=checkbox]').checked = false; });
+  document.getElementById('se-other-text').style.display = 'none';
+  document.getElementById('se-other-text').value = '';
+  document.getElementById('f-visit').valueAsDate = new Date();
+}
+
+function deleteRecord(id) {
+  if (!confirm('ต้องการลบรายการนี้?')) return;
+  records = records.filter(r => r.id !== id);
+  saveRecords();
+  renderTable();
+}
+
+// ---- TABLE ----
+function renderTable() {
+  const q = (document.getElementById('search-input').value || '').toLowerCase();
+  const filtered = records.filter(r => r.hn.toLowerCase().includes(q) || r.name.toLowerCase().includes(q));
+  document.getElementById('record-count').textContent = `${filtered.length} รายการ`;
+  const tbody = document.getElementById('records-body');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="12" class="empty-state"><span class="empty-icon">📭</span>ไม่พบข้อมูล</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map((r, i) => {
+    const typeBadge = r.type === 'Old case' ? `<span class="badge badge-old">Old case</span>` :
+                      r.type === 'New case' ? `<span class="badge badge-new">New case</span>` : (r.type || '—');
+    const techBadge = r.technique === 'Good' ? `<span class="badge badge-good">Good</span>` :
+                      r.technique === 'Needs improvement' ? `<span class="badge badge-bad">Needs improvement</span>` :
+                      (r.technique || '—');
+    const adherenceBadge = r.adherence ? `<span class="badge" style="background:var(--accent-light);color:var(--accent-text)">${r.adherence}</span>` : '—';
+    const seBadge = r.sideEffects ? r.sideEffects.split(',').map(s => s.trim()).filter(Boolean).map(s =>
+      `<span class="badge" style="background:var(--red-light);color:var(--red-text);margin:1px 2px">${s}</span>`).join('') : '—';
+    const timeBadge = r.fillTime ? `<span class="badge" style="background:var(--green-light);color:var(--green-text)">⏱ ${r.fillTime}</span>` : '—';
+    return `<tr>
+      <td class="row-num">${i+1}</td>
+      <td>${r.visit || '—'}</td>
+      <td style="font-weight:500">${r.hn}</td>
+      <td>${r.name}</td>
+      <td>${typeBadge}</td>
+      <td>${r.device || '—'}</td>
+      <td>${techBadge}</td>
+      <td style="max-width:180px;color:var(--text2)">${r.reason || '—'}</td>
+      <td>${adherenceBadge}</td>
+      <td style="max-width:180px">${seBadge}</td>
+      <td>${timeBadge}</td>
+      <td><button class="del-btn" title="ลบ" onclick="deleteRecord(${r.id})">×</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function selectRadio(groupId, value) {
+  document.querySelectorAll(`#${groupId} .radio-card`).forEach(card => {
+    const radio = card.querySelector('input[type=radio]');
+    if (radio.value === value) { radio.checked = true; card.classList.add('selected'); }
+    else { radio.checked = false; card.classList.remove('selected'); }
+  });
+  document.getElementById('f-adherence').value = value;
+}
+
+function updateSideEffects() {
+  const vals = [];
+  document.querySelectorAll('#side-effects-group input[type=checkbox]').forEach(cb => {
+    const card = cb.closest('.check-card');
+    if (cb.checked) {
+      card.classList.add('checked');
+      if (cb.value === 'อื่นๆ') {
+        const txt = document.getElementById('se-other-text').value.trim();
+        if (txt) vals.push(txt);
+      } else {
+        vals.push(cb.value);
+      }
+    } else {
+      card.classList.remove('checked');
+    }
+  });
+  document.getElementById('f-side-effects').value = vals.join(', ');
+}
+
+function toggleOtherSE() {
+  const cb = document.getElementById('se-other-check');
+  const txt = document.getElementById('se-other-text');
+  txt.style.display = cb.checked ? 'inline-block' : 'none';
+  if (!cb.checked) txt.value = '';
+  updateSideEffects();
+}
+
+// ---- DASHBOARD ----
+function groupBy(key) {
+  const m = {};
+  records.forEach(r => { if (r[key]) m[r[key]] = (m[r[key]] || 0) + 1; });
+  return m;
+}
+function barChart(data, colors) {
+  const entries = Object.entries(data);
+  if (entries.length === 0) return '<div style="color:var(--text3);font-size:13px;padding:0.5rem 0">ยังไม่มีข้อมูล</div>';
+  const max = Math.max(...entries.map(([,v]) => v), 1);
+  return entries.map(([k, v], i) => `
+    <div class="bar-item">
+      <div class="bar-name">${k}</div>
+      <div class="bar-track"><div class="bar-fill ${colors[i % colors.length]}" style="width:${Math.round(v/max*100)}%">${v}</div></div>
+      <div class="bar-count">${v}</div>
+    </div>`).join('');
+}
+function renderDashboard() {
+  const total = records.length;
+  const withDevice = records.filter(r => r.device).length;
+  const goodTech = records.filter(r => r.technique === 'Good').length;
+  const oldCase = records.filter(r => r.type === 'Old case').length;
+  const pct = withDevice > 0 ? Math.round(goodTech / withDevice * 100) : 0;
+
+  // Fill time stats
+  const timeRecords = records.filter(r => r.fillTime && r.fillTime !== '00:00');
+  const toSec = t => { const [m,s] = t.split(':').map(Number); return m*60+s; };
+  const avgSec = timeRecords.length > 0 ? Math.round(timeRecords.reduce((a,r) => a + toSec(r.fillTime), 0) / timeRecords.length) : 0;
+  const minSec = timeRecords.length > 0 ? Math.min(...timeRecords.map(r => toSec(r.fillTime))) : 0;
+  const maxSec = timeRecords.length > 0 ? Math.max(...timeRecords.map(r => toSec(r.fillTime))) : 0;
+  const fmtSec = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+
+  document.getElementById('metrics-area').innerHTML = `
+    <div class="metric blue"><div class="metric-icon">🏥</div><div class="metric-value">${total}</div><div class="metric-label">Visit ทั้งหมด</div></div>
+    <div class="metric blue"><div class="metric-icon">💊</div><div class="metric-value">${withDevice}</div><div class="metric-label">มีการบันทึก Device</div><div class="metric-sub">จาก ${total} visit</div></div>
+    <div class="metric green"><div class="metric-icon">✅</div><div class="metric-value">${goodTech}</div><div class="metric-label">Technique: Good</div><div class="metric-sub">${pct}% ของที่ประเมิน</div></div>
+    <div class="metric amber"><div class="metric-icon">📁</div><div class="metric-value">${oldCase}</div><div class="metric-label">Old case</div></div>
+    <div class="metric blue"><div class="metric-icon">⏱</div><div class="metric-value" style="font-size:20px">${timeRecords.length > 0 ? fmtSec(avgSec) : '—'}</div><div class="metric-label">เวลากรอกเฉลี่ย</div><div class="metric-sub">${timeRecords.length} ครั้งที่มีข้อมูล</div></div>`;
+
+  const reasonData = {};
+  records.forEach(r => {
+    if (r.reason) r.reason.split(/[,،،]/).map(s => s.trim()).filter(Boolean).forEach(s => { reasonData[s] = (reasonData[s]||0)+1; });
+  });
+
+  const seData = {};
+  records.forEach(r => {
+    if (r.sideEffects) r.sideEffects.split(',').map(s => s.trim()).filter(Boolean).forEach(s => { seData[s] = (seData[s]||0)+1; });
+  });
+
+  // Fill time per record chart data
+  const timeChartHTML = timeRecords.length === 0
+    ? '<div style="color:var(--text3);font-size:13px;padding:0.5rem 0">ยังไม่มีข้อมูล</div>'
+    : (() => {
+        const maxT = Math.max(...timeRecords.map(r => toSec(r.fillTime)), 1);
+        return timeRecords.map((r, i) => `
+          <div class="bar-item">
+            <div class="bar-name" style="font-size:11px">ครั้งที่ ${records.indexOf(r)+1}<br><span style="color:var(--text3);font-size:10px">${r.visit||''}</span></div>
+            <div class="bar-track"><div class="bar-fill fill-blue" style="width:${Math.round(toSec(r.fillTime)/maxT*100)}%">${r.fillTime}</div></div>
+            <div class="bar-count">${r.fillTime}</div>
+          </div>`).join('');
+      })();
+
+  const timeStatsHTML = timeRecords.length > 0 ? `
+    <div style="display:flex;gap:10px;margin-top:1rem;flex-wrap:wrap;">
+      <div style="flex:1;min-width:80px;background:var(--surface2);border-radius:var(--radius-sm);padding:8px 12px;text-align:center;">
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">เร็วสุด</div>
+        <div style="font-size:16px;font-weight:600;color:var(--green)">${fmtSec(minSec)}</div>
+      </div>
+      <div style="flex:1;min-width:80px;background:var(--surface2);border-radius:var(--radius-sm);padding:8px 12px;text-align:center;">
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">เฉลี่ย</div>
+        <div style="font-size:16px;font-weight:600;color:var(--accent)">${fmtSec(avgSec)}</div>
+      </div>
+      <div style="flex:1;min-width:80px;background:var(--surface2);border-radius:var(--radius-sm);padding:8px 12px;text-align:center;">
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">ช้าสุด</div>
+        <div style="font-size:16px;font-weight:600;color:var(--amber)">${fmtSec(maxSec)}</div>
+      </div>
+    </div>` : '';
+
+  document.getElementById('charts-area').innerHTML = `
+    <div class="chart-card"><div class="chart-label">Device ที่ใช้</div>${barChart(groupBy('device'), ['fill-blue','fill-teal','fill-green','fill-amber','fill-red'])}</div>
+    <div class="chart-card"><div class="chart-label">Technique Assessment</div>${barChart(groupBy('technique'), ['fill-green','fill-amber'])}</div>
+    <div class="chart-card"><div class="chart-label">ประเภทผู้ป่วย</div>${barChart(groupBy('type'), ['fill-amber','fill-blue'])}</div>
+    <div class="chart-card"><div class="chart-label">สาเหตุ Technique ไม่ถูกต้อง</div>${barChart(reasonData, ['fill-red','fill-amber','fill-blue','fill-teal'])}</div>
+    <div class="chart-card"><div class="chart-label">Adherence</div>${barChart(groupBy('adherence'), ['fill-blue','fill-teal','fill-green','fill-amber'])}</div>
+    <div class="chart-card"><div class="chart-label">Side effects</div>${barChart(seData, ['fill-red','fill-amber','fill-teal','fill-blue'])}</div>
+    <div class="chart-card" style="grid-column:1/-1"><div class="chart-label">เวลากรอกข้อมูลแต่ละครั้ง (นาที:วินาที)</div>${timeChartHTML}${timeStatsHTML}</div>`;
+}
+
+// ---- EXPORT ----
+function exportCSV() {
+  const headers = ['#','Visit','HN','ชื่อ-นามสกุล','ประเภทผู้ป่วย','Device used','Technique','If wrong technique reason','Adherence','Side effects','เวลากรอก(นาที:วินาที)'];
+  const rows = records.map((r, i) => [i+1, r.visit, r.hn, r.name, r.type, r.device, r.technique, r.reason, r.adherence||'', r.sideEffects||'', r.fillTime||'']);
+  const csv = [headers, ...rows].map(row => row.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'inhaler_records_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+// ---- TIMER ----
+let timerInterval = null;
+let timerSeconds = 0;
+let timerLogs = [];
+let timerRunning = false;
+
+function setFormLocked(locked) {
+  const overlay = document.getElementById('form-lock-overlay');
+  overlay.style.display = locked ? 'flex' : 'none';
+}
+
+function timerTick() {
+  timerSeconds++;
+  const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+  const s = String(timerSeconds % 60).padStart(2, '0');
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+}
+function timerStart() {
+  if (timerRunning) return;
+  timerRunning = true;
+  timerInterval = setInterval(timerTick, 1000);
+  document.getElementById('timer-display').className = 'timer-display running';
+  document.getElementById('timer-status').textContent = 'กำลังจับเวลา...';
+  document.getElementById('btn-timer-start').style.display = 'none';
+  document.getElementById('btn-timer-stop').style.display = '';
+  setFormLocked(false);
+}
+function timerStop() {
+  if (!timerRunning) return;
+  timerRunning = false;
+  clearInterval(timerInterval);
+  const m = Math.floor(timerSeconds / 60);
+  const s = timerSeconds % 60;
+  const label = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  timerLogs.unshift({ time: label, at: new Date().toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'}) });
+  if (timerLogs.length > 5) timerLogs.pop();
+  document.getElementById('timer-display').className = 'timer-display stopped';
+  document.getElementById('timer-status').textContent = `หยุด — รวม ${m} นาที ${s} วินาที`;
+  document.getElementById('btn-timer-start').style.display = '';
+  document.getElementById('btn-timer-stop').style.display = 'none';
+  renderTimerHistory();
+}
+function timerSaveAndReset() {
+  // Stop if still running
+  if (timerRunning) {
+    timerRunning = false;
+    clearInterval(timerInterval);
+  }
+  const m = Math.floor(timerSeconds / 60);
+  const s = timerSeconds % 60;
+  const label = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if (timerSeconds > 0) {
+    timerLogs.unshift({ time: label, at: new Date().toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'}) });
+    if (timerLogs.length > 5) timerLogs.pop();
+  }
+  // Reset
+  timerSeconds = 0;
+  document.getElementById('timer-display').textContent = '00:00';
+  document.getElementById('timer-display').className = 'timer-display';
+  document.getElementById('timer-status').textContent = 'กดเริ่มเพื่อจับเวลา';
+  document.getElementById('btn-timer-start').style.display = '';
+  document.getElementById('btn-timer-stop').style.display = 'none';
+  renderTimerHistory();
+  setFormLocked(true);
+  return label;
+}
+function timerReset() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = 0;
+  document.getElementById('timer-display').textContent = '00:00';
+  document.getElementById('timer-display').className = 'timer-display';
+  document.getElementById('timer-status').textContent = 'กดเริ่มเพื่อจับเวลา';
+  document.getElementById('btn-timer-start').style.display = '';
+  document.getElementById('btn-timer-stop').style.display = 'none';
+  setFormLocked(true);
+}
+function renderTimerHistory() {
+  const el = document.getElementById('timer-history');
+  if (timerLogs.length === 0) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="timer-history-title">บันทึกล่าสุด</div>` +
+    timerLogs.map(l => `<div class="timer-log-item">
+      <span style="font-size:10px;color:var(--text3)">${l.at}</span>
+      <span class="timer-log-time">${l.time}</span>
+    </div>`).join('');
+}
+
+// ---- INIT ----
+document.getElementById('f-visit').valueAsDate = new Date();
+renderDevicePicker('');
+renderTable();
+
+// Close modal on overlay click
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeManageDevices();
+});
+</script>
+</body>
+</html>
